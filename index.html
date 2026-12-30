@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marshmallow Workshop Cleanup - 3D browser game for TikTok LIVE</title>
+<meta name="description" content="Play Marshmallow Workshop Cleanup, a free 3D vacuum game in your browser, built for TikTok LIVE streamers and their viewers.">
+<style>
+:root{color-scheme:light;--p:rgba(58,32,48,.72);--t:#fff6ee;--a:#ff7aa8}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9c9b4;font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--t)}
+canvas{display:block;touch-action:none}
+.p{position:fixed;background:var(--p);border-radius:14px;padding:8px 12px;font-size:13px}
+#top{top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(460px,88vw);text-align:center}
+#bar{height:14px;background:#0004;border-radius:9px;overflow:hidden;margin:5px 0}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff7aa8,#ffd66b,#8ee6bd)}
+#stats{top:calc(92px + env(safe-area-inset-top,0px));left:8px;line-height:1.7;pointer-events:none}
+#btns{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:13px;border:0;border-radius:20px;padding:9px 14px;background:var(--p);color:var(--t)}
+#msg{position:fixed;top:30%;width:100%;text-align:center;font-size:clamp(26px,6vw,52px);text-shadow:0 3px 0 #a8426b;pointer-events:none;opacity:0;transition:opacity .3s}
+#gear{position:fixed;right:8px;top:calc(92px + env(safe-area-inset-top,0px))}
+#set{right:8px;top:calc(140px + env(safe-area-inset-top,0px));max-height:60vh;overflow:auto;z-index:3}
+#set label{display:flex;justify-content:space-between;gap:10px;margin:5px 0}
+#intro,#banner{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:2;font-size:24px}
+#intro{background:var(--p)}
+#banner{pointer-events:none;font-size:clamp(30px,8vw,70px);text-shadow:0 4px 0 #a8426b}
+[hidden]{display:none!important}
+.f{position:fixed;pointer-events:none;white-space:nowrap;text-shadow:0 2px 3px #0009;font-size:20px}
+</style>
+</head>
+<body>
+<div class="p" id="top"><b id="pct">0% cleaned</b><div id="bar"><div id="fill"></div></div><span id="ms">○ 25%  ○ 50%  ○ 75%  ○ 100%</span></div>
+<div class="p" id="stats">👁️ <span id="v">0</span> viewers<br>🎁 <span id="g">0</span> gifts<br>🏆 <span id="s">No supporter yet</span></div>
+<div id="msg" aria-live="polite"></div>
+<div id="btns"><button data-e="follow">➕ Follow</button><button data-e="like">❤️ Like</button><button data-e="chat">💬 Chat</button><button data-g="Rose">🌹 Small</button><button data-g="Galaxy">🌌 Medium</button><button data-g="Lion">🦁 Large</button><button id="hide">Hide (T)</button></div>
+<button id="gear" aria-label="Settings">⚙️</button>
+<div class="p" id="set" hidden>
+<label>Gift power <select id="power"><option value=".5">Low</option><option value="1" selected>Medium</option><option value="2">High</option></select></label>
+<label>Colors <select id="pal"><option>Pastel</option><option>Neon</option><option>Earthy</option><option>Rainbow</option></select></label>
+<label>Speed <input id="speed" type="range" min=".5" max="2" step=".1" value="1"></label>
+<label>Effects <input id="sfx" type="range" max="1" step=".05" value=".7"></label>
+<label>Music <input id="music" type="range" max="1" step=".05" value=".5"></label>
+<label>Vacuum hum <input id="hum" type="range" max="1" step=".05" value=".3"></label>
+<label>Effects on <input id="sfxOn" type="checkbox" checked></label><label>Music on <input id="musOn" type="checkbox" checked></label>
+<label>Auto mode <input id="auto" type="checkbox"></label>
+<button id="again">Reset level</button> <button id="tt">Connect TikTok LIVE</button>
+</div>
+<div id="banner" hidden></div>
+<div id="intro"><p>Move your mouse to aim — let’s clean together!</p><button id="go">Start cleaning</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),R=Math.random,rnd=(a,b)=>a+R()*(b-a);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#e9c9b4');
+const cam=new THREE.PerspectiveCamera(60,1,.1,100);cam.position.set(0,7.5,15);scene.add(cam);
+function size(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?82:60;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+scene.add(new THREE.HemisphereLight('#fff4e6','#b98a8a',.85));
+const sun=new THREE.DirectionalLight('#ffe2b8',.4);sun.position.set(-8,14,6);scene.add(sun);
+
+function tex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t}
+function mesh(geo,o,x=0,y=0,z=0,basic){const m=new THREE.Mesh(geo,new THREE[basic?'MeshBasicMaterial':'MeshLambertMaterial'](o));m.position.set(x,y,z);scene.add(m);return m}
+const floor=tex(64,64,g=>{g.fillStyle='#f4ede4';g.fillRect(0,0,64,64);g.fillStyle='#c9b6c4';g.fillRect(0,0,32,32);g.fillRect(32,32,32,32)},11,11);
+mesh(new THREE.PlaneGeometry(36,40),{map:floor}).rotation.x=-Math.PI/2;
+const brick=()=>tex(128,128,g=>{g.fillStyle='#d8b7a2';g.fillRect(0,0,128,128);for(let r=0;r<8;r++)for(let c=-1;c<4;c++){g.fillStyle=`hsl(9,52%,${rnd(40,50)}%)`;g.fillRect(c*40+(r%2)*20,r*16,37,13)}},7,3);
+mesh(new THREE.PlaneGeometry(36,16),{map:brick()},0,8,-18);
+for(const s of[-1,1])mesh(new THREE.PlaneGeometry(40,16),{map:brick()},s*18,8,2).rotation.y=-s*Math.PI/2;
+for(const x of[-13,-8,8,13]){mesh(new THREE.PlaneGeometry(3,5),{color:'#cfeaff'},x,5,-17.9,1);mesh(new THREE.CircleGeometry(1.5,24,0,Math.PI),{color:'#cfeaff'},x,7.5,-17.9,1);
+mesh(new THREE.BoxGeometry(.12,6.5,.05),{color:'#5b3a3a'},x,5.7,-17.85);mesh(new THREE.BoxGeometry(3,.12,.05),{color:'#5b3a3a'},x,5.5,-17.85)}
+mesh(new THREE.PlaneGeometry(11,2.6),{map:tex(1024,240,g=>{g.fillStyle='#3a2030';g.fillRect(0,0,1024,240);g.font='bold 78px sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff5c9a';g.shadowBlur=30;g.fillStyle='#ffe3ee';g.fillText('Marshmallow Workshop',512,120)})},0,8,-17.8,1);
+for(let z=-14;z<=10;z+=8){mesh(new THREE.BoxGeometry(36,.5,.5),{color:'#6d6470'},0,13,z);for(const x of[-9,9]){mesh(new THREE.CylinderGeometry(.04,.04,2.5),{color:'#333'},x,11.7,z);mesh(new THREE.ConeGeometry(.9,.7,20,1,true),{color:'#444',side:2},x,10.3,z);mesh(new THREE.SphereGeometry(.3),{color:'#fff1b0'},x,10,z,1)}}
+
+const N=2600,X=11,Z0=-13,Z1=8;
+const geo=new THREE.LatheGeometry([[0,-.3],[.26,-.29],[.34,-.2],[.35,0],[.34,.2],[.26,.29],[0,.3]].map(p=>new THREE.Vector2(...p)),10);
+geo.computeVertexNormals();
+const im=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({emissive:'#2a1a1c'}),N);im.frustumCulled=false;scene.add(im);
+const cols=['#ffc4d8','#c4f0d8','#fff0a8','#ddcaf7','#fff6e4','#ffd2b0'].map(c=>new THREE.Color(c));
+const d=new THREE.Object3D();let M=[];
+function put(i,m){d.position.copy(m.p);d.rotation.set(m.rx,m.ry,m.rz);d.scale.setScalar(m.s);d.updateMatrix();im.setMatrixAt(i,d.matrix)}
+function reset(){M=[];for(let i=0;i<N;i++){const h=R();const m={p:new THREE.Vector3(rnd(-X,X),.3+h*h*.9,rnd(Z0,Z1)),rx:rnd(-.8,.8),ry:rnd(0,6),rz:rnd(-.8,.8),s:rnd(.85,1.15),st:0,t:0};M.push(m);put(i,m);im.setColorAt(i,cols[i%6])}
+im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;gone=0;hit=0;done=false;hud()}
+
+const vac=new THREE.Group();cam.add(vac);
+function part(g,c,z,basic){const m=new THREE.Mesh(g,new THREE[basic?'MeshBasicMaterial':'MeshPhongMaterial']({color:c,shininess:90}));m.rotation.x=-Math.PI/2;m.position.z=z;vac.add(m);return m}
+part(new THREE.CylinderGeometry(.22,.3,.9,24),'#d92f45',.3);part(new THREE.CylinderGeometry(.24,.24,.18,24),'#1d1d22',-.2);part(new THREE.CylinderGeometry(.34,.22,.45,24,1,true),'#d5dbe3',-.5).material.side=2;
+const ring=part(new THREE.TorusGeometry(.34,.035,12,32),'#7ff6ff',-.73,1);ring.rotation.x=0;
+const beam=part(new THREE.ConeGeometry(1,3,24,1,true),'#bff8ff',-2.25,1);beam.rotation.x=Math.PI/2;Object.assign(beam.material,{transparent:true,opacity:.1,depthWrite:false});
+vac.position.set(0,-.85,-1.6);vac.scale.setScalar(.8);
+
+const mouse=new THREE.Vector2(0,-.2),ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.4),aim=new THREE.Vector3(),look=new THREE.Vector3(0,0,-1),tip=new THREE.Vector3();
+let on=false,turbo=0,gone=0,hit=0,done=false,gifts=0,sup={},ac;
+const el=renderer.domElement;
+function point(e){mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2)}
+el.onpointerdown=e=>{point(e);on=true;initAudio()};
+el.onpointermove=point;addEventListener('pointerup',()=>on=false);addEventListener('pointercancel',()=>on=false);
+let last=0;function pop(){if(!ac||ac.currentTime-last<.07)return;last=ac.currentTime;const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(rnd(250,500),last);o.frequency.exponentialRampToValueAtTime(900,last+.08);g.gain.setValueAtTime(.06,last);g.gain.exponentialRampToValueAtTime(.001,last+.09);o.connect(g).connect(sfxG);o.start();o.stop(last+.1)}
+let mt;function say(s){$('msg').textContent=s;$('msg').style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>$('msg').style.opacity=0,2200)}
+function hud(){const p=gone/N*100;$('pct').textContent=Math.floor(p)+'% cleaned';$('fill').style.width=p+'%';$('ms').textContent=[25,50,75,100].map((q,i)=>(i<hit?'✅ ':'○ ')+q+'%').join('  ')}
+function grab(m){if(m.st||done)return false;m.st=1;m.t=0;m.a=m.p.clone();m.sw=rnd(0,6);return true}
+function blast(n){const l=M.filter(m=>!m.st);for(let i=0;i<n&&l.length;i++){const k=R()*l.length|0;grab(l[k]);l[k].t=-R();l.splice(k,1)}}
+
+window.tiktokEvent=({type,user='viewer',count=1,gift='gift'})=>{
+ user=String(user).slice(0,24);count=Math.max(1,Math.min(+count||1,1000));
+ if(type==='viewers')$('v').textContent=count;
+ if(type==='like'){turbo=Math.min(turbo+2,8);blast(Math.min(count,100));say('❤️ '+user+' powered up the vacuum')}
+ if(type==='follow'){blast(60);say('➕ Welcome, '+user+'!')}
+ if(type==='gift'){gifts+=count;sup[user]=(sup[user]||0)+count;const top=Object.entries(sup).sort((a,b)=>b[1]-a[1])[0];$('g').textContent=gifts;$('s').textContent=top[0]+' ('+top[1]+')';turbo=8;blast(Math.min(150*count,600));say('🎁 '+user+' sent '+String(gift).slice(0,24)+' ×'+count)}
+};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='t'){const s=$('btns').style;s.display=s.display==='none'?'flex':'none'}});
+
+let prev=performance.now();
+function frame(now){const dt=Math.min((now-prev)/1000,.05);prev=now;turbo=Math.max(0,turbo-dt);
+ ray.setFromCamera(mouse,cam);if(ray.ray.intersectPlane(plane,aim)){aim.x=THREE.MathUtils.clamp(aim.x,-X,X);aim.z=THREE.MathUtils.clamp(aim.z,Z0,Z1)}
+ look.lerp(new THREE.Vector3(aim.x*.45,0,-1+aim.z*.2),dt*3);cam.lookAt(look);cam.updateMatrixWorld();
+ vac.lookAt(aim);vac.rotateY(Math.PI);
+ vac.updateMatrixWorld();ring.getWorldPosition(tip);
+ const active=(on||turbo>0)&&!done;
+ ring.scale.setScalar(active?1+Math.sin(now/60)*.1:1);beam.visible=active;
+ const rad=(turbo?3:2)+(gone>N*.97?4:0);let quota=takeQuota(dt),dirty=false;
+ M.forEach((m,i)=>{
+  if(m.st===0){if(!active)return;const q=Math.hypot(m.p.x-aim.x,m.p.z-aim.z);if(q<rad&&quota>0&&R()<.3){quota--;grab(m)}else if(q<rad*1.4){m.ry+=dt*rnd(-6,6);put(i,m);dirty=true}}
+  else if(m.st===1){m.t+=dt*1.7*cfg.speed;if(m.t<0)return;const t=Math.min(m.t,1),e=t*t,w=Math.sin(t*Math.PI)*1.2;
+   m.p.lerpVectors(m.a,tip,e);m.p.x+=Math.cos(m.sw+t*9)*w;m.p.y+=Math.sin(m.sw+t*9)*w*.5+w;m.rx+=dt*8;m.rz+=dt*6;m.s=Math.max(.15,1-e);
+   if(t===1){m.st=2;m.s=0;gone++;pop()}put(i,m);dirty=true}
+ });
+ if(dirty){im.instanceMatrix.needsUpdate=true;hud()}
+ const marks=Math.floor(gone/N*4);
+ if(marks>hit){hit=marks;hud();milestone(hit)}
+ renderer.render(scene,cam);requestAnimationFrame(frame)}
+function confetti(){const c=document.createElement('i');c.style.cssText=`position:fixed;top:-12px;left:${R()*100}%;width:8px;height:12px;pointer-events:none;background:hsl(${R()*360},85%,70%)`;document.body.append(c);c.animate([{transform:'none'},{transform:`translate(${rnd(-80,80)}px,105vh) rotate(${rnd(300,900)}deg)`}],{duration:rnd(1500,3200)}).onfinish=()=>c.remove()}
+</script>
+<script>
+const cfg={power:1,speed:1,sfx:.7,music:.5,hum:.3,auto:false,sfxOn:true,musOn:true};
+let sfxG,musG,humG,noise,acc=0,vortex=0,wide=0,timers=[],ws;
+function initAudio(){if(ac){ac.resume();return}ac=new (window.AudioContext||window.webkitAudioContext)();sfxG=ac.createGain();musG=ac.createGain();humG=ac.createGain();for(const g of[sfxG,musG,humG])g.connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const b=noise.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=R()*2-1;
+ const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=noise;n.loop=true;f.frequency.value=420;humG.gain.value=0;n.connect(f).connect(humG);n.start();volumes()}
+function volumes(){if(!ac)return;sfxG.gain.value=cfg.sfxOn?cfg.sfx:0;musG.gain.value=cfg.musOn?cfg.music:0}
+function env(src,out,at,len,v){const g=ac.createGain();g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(v,at+len*.2);g.gain.exponentialRampToValueAtTime(.001,at+len);src.connect(g).connect(out);src.start(at);src.stop(at+len)}
+function notes(fs,step=.1,out=sfxG,type='sine',v=.2){if(!ac)return;fs.forEach((f,i)=>{const o=ac.createOscillator();o.type=type;o.frequency.value=f;env(o,out,ac.currentTime+i*step,step*2.5,v)})}
+function whoosh(len,from,to,v){if(!ac)return;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),t=ac.currentTime;n.buffer=noise;n.loop=true;f.type='bandpass';f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+len);n.connect(f);env({connect:g=>f.connect(g),start:a=>n.start(a),stop:a=>n.stop(a)},sfxG,t,len,v)}
+function tune(){const m=[523,659,784,659,880,784,1047,784];notes([...m,...m],.16,musG,'triangle',.18)}
+function takeQuota(dt){acc+=dt*(cfg.auto&&!turbo?5:18)*(turbo?2:1)*cfg.speed;const q=acc|0;acc-=q;return q}
+function float(text,x,y,dx,dy,ms=2500){const e=document.createElement('div');e.className='f';e.textContent=text;e.style.left=x+'%';e.style.top=y+'%';document.body.append(e);e.animate([{opacity:0},{opacity:1,offset:.15},{transform:`translate(${dx}vw,${dy}vh)`,opacity:0}],ms).onfinish=()=>e.remove()}
+function flash(){renderer.domElement.animate([{filter:'brightness(1.8)'},{filter:'none'}],900)}
+function burst(n){for(let i=0;i<n;i++)confetti()}
+function clearArea(percent){const l=M.filter(m=>!m.st);if(!l.length)return;const c=l[R()*l.length|0].p.clone();l.sort((a,b)=>a.p.distanceToSquared(c)-b.p.distanceToSquared(c));l.slice(0,Math.round(N*percent/100*cfg.power)).forEach(m=>{grab(m);m.t=-R()*.6})}
+window.tiktokEvent=({type,user='viewer',count=1,gift='Rose',diamonds=0,text=''})=>{
+ user=String(user).slice(0,24);count=Math.max(1,Math.min(+count||1,1000));
+ if(type==='viewers'){$('v').textContent=count;return}
+ if(done)return;
+ if(type==='follow'){float('Welcome @'+user+'!',2,45,8,0,3000);whoosh(.6,300,2500,.4);notes([660,880]);burst(20);clearArea(.5)}
+ if(type==='like'){const l=M.filter(m=>!m.st);let n=Math.min(100,Math.round(rnd(5,10)*count));while(n-->0&&l.length){const m=l.splice(R()*l.length|0,1)[0];m.st=2;m.s=0;gone++;put(M.indexOf(m),m)}im.instanceMatrix.needsUpdate=true;hud();float('💗',rnd(20,80),75,rnd(-5,5),-40);whoosh(.15,900,1800,.12)}
+ if(type==='chat'){float('💬 '+user+': '+String(text).slice(0,60),rnd(5,40),rnd(30,65),10,-5,3500);let n=1+R()*3|0;while(n--){const i=R()*N|0,m=M[i];if(!m.st){m.p.x+=rnd(-.4,.4);m.p.z+=rnd(-.4,.4);put(i,m)}}im.instanceMatrix.needsUpdate=true}
+ if(type==='gift'){const name=String(gift).slice(0,24),tier=/lion|universe|castle/i.test(name)||diamonds>=5000?3:/galaxy|perfume|ice cream/i.test(name)||diamonds>=20?2:1;
+  gifts+=count;sup[user]=(sup[user]||0)+count;const top=Object.entries(sup).sort((a,b)=>b[1]-a[1])[0];$('g').textContent=gifts;$('s').textContent=top[0]+' ('+top[1]+')';
+  clearArea([1.5,5,20][tier-1]*Math.min(count,5));float('🎁 '+name+' from @'+user,25,25,0,-6);
+  if(tier===1){notes([1047,1319,1568],.07);whoosh(.4,500,2000,.25)}
+  if(tier===2){wide=2;vortex=1.5;whoosh(1.4,200,3000,.6)}
+  if(tier===3){wide=vortex=4;flash();burst(160);whoosh(3,80,900,1);notes([392,523,659,784,1047],.15,sfxG,'sawtooth',.12);$('banner').textContent='@'+user+' BROUGHT THE BIG SUCTION! 💪';$('banner').hidden=false;later(3500,()=>$('banner').hidden=true)}}
+};
+function later(ms,f){timers.push(setTimeout(f,ms))}
+function milestone(h){burst(100);flash();tune();if(h<4){turbo=10;say('We hit '+h*25+'% — keep it going! 💪');return}
+ done=true;$('banner').textContent='CHAT DID IT — EVERY MARSHMALLOW GONE! 🎉';$('banner').hidden=false;whoosh(3,700,1500,.7);
+ for(let i=1;i<6;i++)later(i*600,()=>{burst(50);const x=rnd(15,85),y=rnd(15,45);for(let k=0;k<14;k++)float('✨',x,y,Math.cos(k/14*6.28)*15,Math.sin(k/14*6.28)*10,1100)});
+ [3,2,1].forEach((n,i)=>later(4000+i*1000,()=>$('banner').textContent='New round in '+n));later(7000,newRound)}
+function newRound(){timers.forEach(clearTimeout);timers=[];$('banner').hidden=true;turbo=wide=vortex=0;reset();M.forEach(m=>{m.st=3;m.y0=m.p.y;m.p.y+=rnd(8,16)})}
+const PN=120,pg=new THREE.BufferGeometry(),pa=new Float32Array(PN*3);pg.setAttribute('position',new THREE.BufferAttribute(pa,3));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:'#fff',size:.1,transparent:true,opacity:.8}));pts.frustumCulled=false;scene.add(pts);
+const base=frame;let was=performance.now(),slow=0;
+frame=now=>{const dt=Math.min((now-was)/1000,.05);was=now;wide=Math.max(0,wide-dt);vortex=Math.max(0,vortex-dt);
+ if(cfg.auto&&!done){on=true;mouse.set(Math.sin(now*.0003*cfg.speed)*.8,-.35+Math.sin(now*.00017)*.35)}
+ if(done)mouse.set(Math.sin(now/1100)*.9,-.2);vac.visible=!done;
+ let fell=false;M.forEach((m,i)=>{if(m.st===3){m.p.y=Math.max(m.y0,m.p.y-dt*9);if(m.p.y===m.y0)m.st=0;put(i,m);fell=true}});if(fell)im.instanceMatrix.needsUpdate=true;
+ const act=(on||turbo>0||vortex>0)&&!done;pts.visible=act;beam.scale.set(wide?2.2:1,1,wide?2.2:1);
+ for(let i=0;i<PN;i++){const t=(i/PN+now/700)%1,r=(1-t)*(vortex?3.5:1),a=i*2.4+now/150;pa[i*3]=aim.x+(tip.x-aim.x)*t+Math.cos(a)*r;pa[i*3+1]=aim.y+(tip.y-aim.y)*t+(vortex?t*(1-t)*6:0);pa[i*3+2]=aim.z+(tip.z-aim.z)*t+Math.sin(a)*r}
+ pg.attributes.position.needsUpdate=true;
+ if(humG)humG.gain.value=cfg.sfxOn?cfg.hum*(act?.5:.15):0;
+ cam.position.x=vortex>1?rnd(-.08,.08):0;
+ slow=dt>.035?slow+1:0;if(slow>90){renderer.setPixelRatio(1);size();slow=0}
+ base(now)};
+document.querySelectorAll('[data-e],[data-g]').forEach(b=>b.onclick=()=>{initAudio();const d=b.dataset;tiktokEvent({type:d.e||'gift',gift:d.g,user:['Mia','Leo','Sunny'][R()*3|0],text:'Go go go!'})});
+$('go').onclick=()=>{initAudio();$('intro').hidden=true};
+$('gear').onclick=()=>$('set').hidden=!$('set').hidden;
+$('again').onclick=newRound;
+for(const k of['power','speed','sfx','music','hum'])$(k).oninput=e=>{cfg[k]=+e.target.value;volumes()};
+for(const k of['auto','sfxOn','musOn'])$(k).onchange=e=>{cfg[k]=e.target.checked;if(k==='auto'&&!cfg.auto)on=false;volumes()};
+$('pal').onchange=e=>{const P={Pastel:'ffc4d8 c4f0d8 fff0a8 ddcaf7 fff6e4 ffd2b0',Neon:'ff2fa0 2fffb0 fff12f b04dff 2fd8ff ff8a2f',Earthy:'b5835a 8a9a5b d9c29c a0522d efe3c8 c97b4a',Rainbow:'ff6b6b ffa94d ffe066 69db7c 4dabf7 b197fc'}[e.target.value].split(' ');cols.forEach((c,i)=>c.set('#'+P[i]));for(let i=0;i<N;i++)im.setColorAt(i,cols[i%6]);im.instanceColor.needsUpdate=true};
+$('tt').onclick=()=>{initAudio();if(ws){ws.close();return}const b=$('tt');b.textContent='Connecting…';ws=new WebSocket('ws://127.0.0.1:21213/');
+ ws.onopen=()=>b.textContent='Disconnect TikTok LIVE';
+ ws.onclose=()=>{ws=null;b.textContent='Connect TikTok LIVE';say('TikTok disconnected. Is TikFinity open?')};
+ ws.onmessage=e=>{try{const {event,data:d}=JSON.parse(e.data),user=d.nickname||d.uniqueId;
+  if(event==='gift'){if(d.giftType===1&&!d.repeatEnd)return;tiktokEvent({type:'gift',user,gift:d.giftName,diamonds:d.diamondCount,count:d.repeatCount})}
+  else if(event==='chat')tiktokEvent({type:'chat',user,text:d.comment});
+  else if(event==='like')tiktokEvent({type:'like',user,count:Math.ceil((d.likeCount||1)/5)});
+  else if(event==='follow')tiktokEvent({type:'follow',user});
+  else if(event==='roomUser')tiktokEvent({type:'viewers',count:d.viewerCount})}catch(err){console.warn(err)}}};
+reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
