@@ -1,10 +1,9 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marshmallow Workshop Cleanup - 3D browser game for TikTok LIVE</title>
 <meta name="description" content="Play Marshmallow Workshop Cleanup, a free 3D vacuum game in your browser, built for TikTok LIVE streamers and their viewers.">
+<meta name="claude:search" content="A first-person 3D cleanup game where you vacuum pastel marshmallows off a warehouse floor. Built for livestreams, with test buttons for gifts and likes, progress milestones and a top supporter panel.">
 <style>
 :root{color-scheme:light;--p:rgba(58,32,48,.72);--t:#fff6ee;--a:#ff7aa8}
 html,body{margin:0;height:100%;overflow:hidden;background:#e9c9b4;font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--t)}
@@ -17,17 +16,7 @@ canvas{display:block;touch-action:none}
 #btns{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 button{font:inherit;font-size:13px;border:0;border-radius:20px;padding:9px 14px;background:var(--p);color:var(--t)}
 #msg{position:fixed;top:30%;width:100%;text-align:center;font-size:clamp(26px,6vw,52px);text-shadow:0 3px 0 #a8426b;pointer-events:none;opacity:0;transition:opacity .3s}
-#gear{position:fixed;right:8px;top:calc(92px + env(safe-area-inset-top,0px))}
-#set{right:8px;top:calc(140px + env(safe-area-inset-top,0px));max-height:60vh;overflow:auto;z-index:3}
-#set label{display:flex;justify-content:space-between;gap:10px;margin:5px 0}
-#intro,#banner{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:2;font-size:24px}
-#intro{background:var(--p)}
-#banner{pointer-events:none;font-size:clamp(30px,8vw,70px);text-shadow:0 4px 0 #a8426b}
-[hidden]{display:none!important}
-.f{position:fixed;pointer-events:none;white-space:nowrap;text-shadow:0 2px 3px #0009;font-size:20px}
-</style>
-</head>
-<body>
+</style></head><body>
 <div class="p" id="top"><b id="pct">0% cleaned</b><div id="bar"><div id="fill"></div></div><span id="ms">○ 25%  ○ 50%  ○ 75%  ○ 100%</span></div>
 <div class="p" id="stats">👁️ <span id="v">0</span> viewers<br>🎁 <span id="g">0</span> gifts<br>🏆 <span id="s">No supporter yet</span></div>
 <div id="msg" aria-live="polite"></div>
@@ -42,10 +31,12 @@ button{font:inherit;font-size:13px;border:0;border-radius:20px;padding:9px 14px;
 <label>Vacuum hum <input id="hum" type="range" max="1" step=".05" value=".3"></label>
 <label>Effects on <input id="sfxOn" type="checkbox" checked></label><label>Music on <input id="musOn" type="checkbox" checked></label>
 <label>Auto mode <input id="auto" type="checkbox"></label>
-<button id="again">Reset level</button> <button id="tt">Connect TikTok LIVE</button>
-</div>
+<button id="again">Reset level</button> <button id="tt">Connect TikTok LIVE</button></div>
 <div id="banner" hidden></div>
-<div id="intro"><p>Move your mouse to aim — let’s clean together!</p><button id="go">Start cleaning</button></div>
+<div id="intro"><p>Drag your finger to walk and vacuum — let’s clean together!</p><button id="go">Start cleaning</button></div>
+<style>#gear{position:fixed;right:8px;top:calc(92px + env(safe-area-inset-top,0px))}#set{right:8px;top:calc(140px + env(safe-area-inset-top,0px));max-height:60vh;overflow:auto;z-index:3}#set label{display:flex;justify-content:space-between;gap:10px;margin:5px 0}
+#intro,#banner{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:2;font-size:24px}#intro{background:var(--p)}#banner{pointer-events:none;font-size:clamp(30px,8vw,70px);text-shadow:0 4px 0 #a8426b}[hidden]{display:none!important}
+.f{position:fixed;pointer-events:none;white-space:nowrap;text-shadow:0 2px 3px #0009;font-size:20px}</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),R=Math.random,rnd=(a,b)=>a+R()*(b-a);
@@ -66,7 +57,7 @@ mesh(new THREE.PlaneGeometry(36,16),{map:brick()},0,8,-18);
 for(const s of[-1,1])mesh(new THREE.PlaneGeometry(40,16),{map:brick()},s*18,8,2).rotation.y=-s*Math.PI/2;
 for(const x of[-13,-8,8,13]){mesh(new THREE.PlaneGeometry(3,5),{color:'#cfeaff'},x,5,-17.9,1);mesh(new THREE.CircleGeometry(1.5,24,0,Math.PI),{color:'#cfeaff'},x,7.5,-17.9,1);
 mesh(new THREE.BoxGeometry(.12,6.5,.05),{color:'#5b3a3a'},x,5.7,-17.85);mesh(new THREE.BoxGeometry(3,.12,.05),{color:'#5b3a3a'},x,5.5,-17.85)}
-mesh(new THREE.PlaneGeometry(11,2.6),{map:tex(1024,240,g=>{g.fillStyle='#3a2030';g.fillRect(0,0,1024,240);g.font='bold 78px sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff5c9a';g.shadowBlur=30;g.fillStyle='#ffe3ee';g.fillText('Marshmallow Workshop',512,120)})},0,8,-17.8,1);
+mesh(new THREE.PlaneGeometry(11,2.6),{map:tex(1024,240,g=>{g.fillStyle='#3a2030';g.fillRect(0,0,1024,240);g.font='bold 78px sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#ff5c9a';g.shadowBlur=30;g.fillStyle='#ffe3ee';g.fillText('Marshmallow Workshop',512,120);g.fillText('Marshmallow Workshop',512,120)})},0,8,-17.8,1);
 for(let z=-14;z<=10;z+=8){mesh(new THREE.BoxGeometry(36,.5,.5),{color:'#6d6470'},0,13,z);for(const x of[-9,9]){mesh(new THREE.CylinderGeometry(.04,.04,2.5),{color:'#333'},x,11.7,z);mesh(new THREE.ConeGeometry(.9,.7,20,1,true),{color:'#444',side:2},x,10.3,z);mesh(new THREE.SphereGeometry(.3),{color:'#fff1b0'},x,10,z,1)}}
 
 const N=2600,X=11,Z0=-13,Z1=8;
@@ -79,6 +70,7 @@ function put(i,m){d.position.copy(m.p);d.rotation.set(m.rx,m.ry,m.rz);d.scale.se
 function reset(){M=[];for(let i=0;i<N;i++){const h=R();const m={p:new THREE.Vector3(rnd(-X,X),.3+h*h*.9,rnd(Z0,Z1)),rx:rnd(-.8,.8),ry:rnd(0,6),rz:rnd(-.8,.8),s:rnd(.85,1.15),st:0,t:0};M.push(m);put(i,m);im.setColorAt(i,cols[i%6])}
 im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;gone=0;hit=0;done=false;hud()}
 
+// vacuum
 const vac=new THREE.Group();cam.add(vac);
 function part(g,c,z,basic){const m=new THREE.Mesh(g,new THREE[basic?'MeshBasicMaterial':'MeshPhongMaterial']({color:c,shininess:90}));m.rotation.x=-Math.PI/2;m.position.z=z;vac.add(m);return m}
 part(new THREE.CylinderGeometry(.22,.3,.9,24),'#d92f45',.3);part(new THREE.CylinderGeometry(.24,.24,.18,24),'#1d1d22',-.2);part(new THREE.CylinderGeometry(.34,.22,.45,24,1,true),'#d5dbe3',-.5).material.side=2;
@@ -98,6 +90,7 @@ function hud(){const p=gone/N*100;$('pct').textContent=Math.floor(p)+'% cleaned'
 function grab(m){if(m.st||done)return false;m.st=1;m.t=0;m.a=m.p.clone();m.sw=rnd(0,6);return true}
 function blast(n){const l=M.filter(m=>!m.st);for(let i=0;i<n&&l.length;i++){const k=R()*l.length|0;grab(l[k]);l[k].t=-R();l.splice(k,1)}}
 
+// TikTok LIVE hook: tiktokEvent({type,user,count})
 window.tiktokEvent=({type,user='viewer',count=1,gift='gift'})=>{
  user=String(user).slice(0,24);count=Math.max(1,Math.min(+count||1,1000));
  if(type==='viewers')$('v').textContent=count;
@@ -105,17 +98,19 @@ window.tiktokEvent=({type,user='viewer',count=1,gift='gift'})=>{
  if(type==='follow'){blast(60);say('➕ Welcome, '+user+'!')}
  if(type==='gift'){gifts+=count;sup[user]=(sup[user]||0)+count;const top=Object.entries(sup).sort((a,b)=>b[1]-a[1])[0];$('g').textContent=gifts;$('s').textContent=top[0]+' ('+top[1]+')';turbo=8;blast(Math.min(150*count,600));say('🎁 '+user+' sent '+String(gift).slice(0,24)+' ×'+count)}
 };
+const toggle=()=>$('btns').hidden=!$('btns').hidden;
+$('hide').onclick=()=>{$('btns').style.display='none'};
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='t'){const s=$('btns').style;s.display=s.display==='none'?'flex':'none'}});
 
 let prev=performance.now();
 function frame(now){const dt=Math.min((now-prev)/1000,.05);prev=now;turbo=Math.max(0,turbo-dt);
- ray.setFromCamera(mouse,cam);if(ray.ray.intersectPlane(plane,aim)){aim.x=THREE.MathUtils.clamp(aim.x,-X,X);aim.z=THREE.MathUtils.clamp(aim.z,Z0,Z1)}
- look.lerp(new THREE.Vector3(aim.x*.45,0,-1+aim.z*.2),dt*3);cam.lookAt(look);cam.updateMatrixWorld();
- vac.lookAt(aim);vac.rotateY(Math.PI);
+ steer(dt);
+ cam.updateMatrixWorld();
+ vac.lookAt(aim);vac.rotateY(Math.PI); // nozzle (-Z) faces the aim point
  vac.updateMatrixWorld();ring.getWorldPosition(tip);
  const active=(on||turbo>0)&&!done;
  ring.scale.setScalar(active?1+Math.sin(now/60)*.1:1);beam.visible=active;
- const rad=(turbo?3:2)+(gone>N*.97?4:0);let quota=takeQuota(dt),dirty=false;
+ const rad=(turbo?3:2)+up.size*.4+(gone>N*.97?4:0);let quota=takeQuota(dt),dirty=false;
  M.forEach((m,i)=>{
   if(m.st===0){if(!active)return;const q=Math.hypot(m.p.x-aim.x,m.p.z-aim.z);if(q<rad&&quota>0&&R()<.3){quota--;grab(m)}else if(q<rad*1.4){m.ry+=dt*rnd(-6,6);put(i,m);dirty=true}}
   else if(m.st===1){m.t+=dt*1.7*cfg.speed;if(m.t<0)return;const t=Math.min(m.t,1),e=t*t,w=Math.sin(t*Math.PI)*1.2;
@@ -127,8 +122,8 @@ function frame(now){const dt=Math.min((now-prev)/1000,.05);prev=now;turbo=Math.m
  if(marks>hit){hit=marks;hud();milestone(hit)}
  renderer.render(scene,cam);requestAnimationFrame(frame)}
 function confetti(){const c=document.createElement('i');c.style.cssText=`position:fixed;top:-12px;left:${R()*100}%;width:8px;height:12px;pointer-events:none;background:hsl(${R()*360},85%,70%)`;document.body.append(c);c.animate([{transform:'none'},{transform:`translate(${rnd(-80,80)}px,105vh) rotate(${rnd(300,900)}deg)`}],{duration:rnd(1500,3200)}).onfinish=()=>c.remove()}
-</script>
-<script>
+
+</script><script>
 const cfg={power:1,speed:1,sfx:.7,music:.5,hum:.3,auto:false,sfxOn:true,musOn:true};
 let sfxG,musG,humG,noise,acc=0,vortex=0,wide=0,timers=[],ws;
 function initAudio(){if(ac){ac.resume();return}ac=new (window.AudioContext||window.webkitAudioContext)();sfxG=ac.createGain();musG=ac.createGain();humG=ac.createGain();for(const g of[sfxG,musG,humG])g.connect(ac.destination);
@@ -139,7 +134,7 @@ function env(src,out,at,len,v){const g=ac.createGain();g.gain.setValueAtTime(.00
 function notes(fs,step=.1,out=sfxG,type='sine',v=.2){if(!ac)return;fs.forEach((f,i)=>{const o=ac.createOscillator();o.type=type;o.frequency.value=f;env(o,out,ac.currentTime+i*step,step*2.5,v)})}
 function whoosh(len,from,to,v){if(!ac)return;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),t=ac.currentTime;n.buffer=noise;n.loop=true;f.type='bandpass';f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+len);n.connect(f);env({connect:g=>f.connect(g),start:a=>n.start(a),stop:a=>n.stop(a)},sfxG,t,len,v)}
 function tune(){const m=[523,659,784,659,880,784,1047,784];notes([...m,...m],.16,musG,'triangle',.18)}
-function takeQuota(dt){acc+=dt*(cfg.auto&&!turbo?5:18)*(turbo?2:1)*cfg.speed;const q=acc|0;acc-=q;return q}
+function takeQuota(dt){acc+=dt*(cfg.auto&&!turbo?5:18)*(turbo?2:1)*cfg.speed*(1+up.power*.4);const q=acc|0;acc-=q;return q}
 function float(text,x,y,dx,dy,ms=2500){const e=document.createElement('div');e.className='f';e.textContent=text;e.style.left=x+'%';e.style.top=y+'%';document.body.append(e);e.animate([{opacity:0},{opacity:1,offset:.15},{transform:`translate(${dx}vw,${dy}vh)`,opacity:0}],ms).onfinish=()=>e.remove()}
 function flash(){renderer.domElement.animate([{filter:'brightness(1.8)'},{filter:'none'}],900)}
 function burst(n){for(let i=0;i<n;i++)confetti()}
@@ -175,7 +170,7 @@ frame=now=>{const dt=Math.min((now-was)/1000,.05);was=now;wide=Math.max(0,wide-d
  for(let i=0;i<PN;i++){const t=(i/PN+now/700)%1,r=(1-t)*(vortex?3.5:1),a=i*2.4+now/150;pa[i*3]=aim.x+(tip.x-aim.x)*t+Math.cos(a)*r;pa[i*3+1]=aim.y+(tip.y-aim.y)*t+(vortex?t*(1-t)*6:0);pa[i*3+2]=aim.z+(tip.z-aim.z)*t+Math.sin(a)*r}
  pg.attributes.position.needsUpdate=true;
  if(humG)humG.gain.value=cfg.sfxOn?cfg.hum*(act?.5:.15):0;
- cam.position.x=vortex>1?rnd(-.08,.08):0;
+
  slow=dt>.035?slow+1:0;if(slow>90){renderer.setPixelRatio(1);size();slow=0}
  base(now)};
 document.querySelectorAll('[data-e],[data-g]').forEach(b=>b.onclick=()=>{initAudio();const d=b.dataset;tiktokEvent({type:d.e||'gift',gift:d.g,user:['Mia','Leo','Sunny'][R()*3|0],text:'Go go go!'})});
@@ -185,6 +180,7 @@ $('again').onclick=newRound;
 for(const k of['power','speed','sfx','music','hum'])$(k).oninput=e=>{cfg[k]=+e.target.value;volumes()};
 for(const k of['auto','sfxOn','musOn'])$(k).onchange=e=>{cfg[k]=e.target.checked;if(k==='auto'&&!cfg.auto)on=false;volumes()};
 $('pal').onchange=e=>{const P={Pastel:'ffc4d8 c4f0d8 fff0a8 ddcaf7 fff6e4 ffd2b0',Neon:'ff2fa0 2fffb0 fff12f b04dff 2fd8ff ff8a2f',Earthy:'b5835a 8a9a5b d9c29c a0522d efe3c8 c97b4a',Rainbow:'ff6b6b ffa94d ffe066 69db7c 4dabf7 b197fc'}[e.target.value].split(' ');cols.forEach((c,i)=>c.set('#'+P[i]));for(let i=0;i<N;i++)im.setColorAt(i,cols[i%6]);im.instanceColor.needsUpdate=true};
+// TikFinity desktop app relays LIVE events on this local socket
 $('tt').onclick=()=>{initAudio();if(ws){ws.close();return}const b=$('tt');b.textContent='Connecting…';ws=new WebSocket('ws://127.0.0.1:21213/');
  ws.onopen=()=>b.textContent='Disconnect TikTok LIVE';
  ws.onclose=()=>{ws=null;b.textContent='Connect TikTok LIVE';say('TikTok disconnected. Is TikFinity open?')};
@@ -196,5 +192,55 @@ $('tt').onclick=()=>{initAudio();if(ws){ws.close();return}const b=$('tt');b.text
   else if(event==='roomUser')tiktokEvent({type:'viewers',count:d.viewerCount})}catch(err){console.warn(err)}}};
 reset();requestAnimationFrame(frame);
 </script>
-</body>
-</html>
+<style>#ups{position:fixed;left:8px;right:8px;bottom:calc(100px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#stick{position:fixed;width:90px;height:90px;margin:-45px;border:3px solid #fff9;border-radius:50%;pointer-events:none}
+#guide{right:8px;top:calc(140px + env(safe-area-inset-top,0px));pointer-events:none;line-height:1.6;font-size:12px}#set input[type=text],#set input[type=password]{width:130px}
+.p,button{backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 #fff4,0 4px 14px #0004}</style>
+<div class="p" id="guide">➕ Follow: clear a patch<br>❤️ Like: pop a few<br>🌹 Small gift: burst<br>🌌 Medium: big beam<br>🦁 Large: tornado</div>
+<div id="ups"></div><div id="stick" hidden></div><script>
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var up=load('mw-up',{move:0,power:0,size:0,coins:0});
+// walking: finger drag acts as a joystick, keyboard uses WASD or arrows
+const me={x:0,z:14},joy={x:0,y:0},keys={};let from=null,goal=null;
+el.onpointerdown=e=>{initAudio();from=[e.clientX,e.clientY];on=true;const k=$('stick');k.style.left=e.clientX+'px';k.style.top=e.clientY+'px';k.hidden=false};
+el.onpointermove=e=>{if(!from)return;joy.x=THREE.MathUtils.clamp((e.clientX-from[0])/60,-1,1);joy.y=THREE.MathUtils.clamp((e.clientY-from[1])/60,-1,1)};
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{from=null;joy.x=joy.y=0;$('stick').hidden=true});
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT')keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function steer(dt){const K=(a,b)=>keys[a]||keys[b]?1:0;let x=joy.x+K('d','arrowright')-K('a','arrowleft'),z=joy.y+K('s','arrowdown')-K('w','arrowup');
+ if(K('d','arrowright')+K('a','arrowleft')+K('w','arrowup')+K('s','arrowdown'))on=true;
+ if(cfg.auto&&!from&&!done){if(!goal||goal.st){const l=M.filter(m=>!m.st);goal=l[R()*l.length|0]}if(goal){x=THREE.MathUtils.clamp(goal.p.x-me.x,-.5,.5);z=THREE.MathUtils.clamp(goal.p.z+7-me.z,-.5,.5)}}
+ const v=(6+up.move*1.5)*cfg.speed*dt;me.x=THREE.MathUtils.clamp(me.x+x*v,-X,X);me.z=THREE.MathUtils.clamp(me.z+z*v,Z0+7,Z1+7);
+ if(done){me.x=Math.sin(performance.now()/1500)*7;me.z=12}
+ cam.position.set(me.x+(vortex>1?rnd(-.08,.08):0),6,me.z);cam.lookAt(me.x,0,me.z-8);aim.set(me.x,.4,me.z-7)}
+// upgrades, bought with one coin per marshmallow
+const names={move:'👟 Walk speed',power:'⚡ Suction',size:'⭕ Nozzle size'};
+function shop(){$('ups').textContent='';const c=document.createElement('button');c.textContent='🪙 '+up.coins;$('ups').append(c);
+ for(const k in names){const cost=250*(up[k]+1),b=document.createElement('button');b.textContent=names[k]+(up[k]<5?' '+cost:' max');b.disabled=up[k]>=5||up.coins<cost;b.style.opacity=b.disabled?.6:1;b.onclick=()=>{up.coins-=cost;up[k]++;save('mw-up',up);shop()};$('ups').append(b)}}
+let had=0;setInterval(()=>{if(gone>had){up.coins+=gone-had;save('mw-up',up);shop()}had=gone},600);shop();
+// sharper image, soft shadows, glossy marshmallows, reflective floor
+renderer.setPixelRatio(Math.min(devicePixelRatio,3,3840/innerWidth));size();
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.001;
+Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20});
+im.material=new THREE.MeshPhongMaterial({emissive:'#221416',specular:'#777',shininess:45});im.castShadow=im.receiveShadow=true;
+const ground=scene.children.find(o=>o.isMesh&&o.geometry.parameters&&o.geometry.parameters.height===40&&o.geometry.parameters.width===36);
+const mirror=new THREE.Group();scene.children.filter(o=>o.isMesh&&o!==ground&&o!==im).forEach(o=>mirror.add(o.clone()));mirror.scale.y=-1;scene.add(mirror);
+ground.material=new THREE.MeshPhongMaterial({map:ground.material.map,transparent:true,opacity:.8,shininess:80,specular:'#555'});ground.receiveShadow=true;
+const cube=new THREE.WebGLCubeRenderTarget(256),cc=new THREE.CubeCamera(.1,60,cube);cc.position.set(0,4,0);scene.add(cc);im.visible=false;cc.update(renderer,scene);im.visible=true;
+vac.children.forEach(m=>{if(m.material.isMeshPhongMaterial){const side=m.material.side;m.material=new THREE.MeshStandardMaterial({color:m.material.color,metalness:.7,roughness:.22,envMap:cube.texture,side})}});
+setTimeout(()=>{let n=0,t=performance.now();const tick=()=>{if(++n<60)return requestAnimationFrame(tick);if(performance.now()-t>2400){renderer.shadowMap.enabled=false;sun.castShadow=false;mirror.visible=false;renderer.setPixelRatio(1);size()}};tick()},3000);
+// connect by username through the TikTool relay service
+const box=document.createElement('div');box.innerHTML='<label>TikTok @ <input id="who" type="text" autocapitalize="off"></label><label>TikTool API key <input id="key" type="password"></label><button id="live">Connect by username</button>';$('set').prepend(box);
+$('tt').textContent='Or connect via TikFinity';$('who').value=load('mw-who','');$('key').value=load('mw-key','');let sock;
+$('live').onclick=()=>{initAudio();const b=$('live');if(sock){sock.close();return}
+ const who=$('who').value.trim().replace(/^@/,''),key=$('key').value.trim();if(!who||!key){say('Enter your username and key');return}
+ save('mw-who',who);save('mw-key',key);b.textContent='Connecting…';sock=new WebSocket('wss://api.tik.tools?uniqueId='+encodeURIComponent(who)+'&apiKey='+encodeURIComponent(key));
+ sock.onopen=()=>{b.textContent='Disconnect @'+who;say('Connected to the relay')};
+ sock.onclose=()=>{sock=null;b.textContent='Connect by username';say('Disconnected. Check your key and that you are LIVE')};
+ sock.onmessage=e=>{try{const {event,data:d={}}=JSON.parse(e.data),u=d.user||d,user=u.nickname||u.uniqueId;
+  if(event==='gift'){if(d.giftType===1&&!d.repeatEnd)return;tiktokEvent({type:'gift',user,gift:d.giftName,diamonds:d.diamondCount,count:d.repeatCount})}
+  else if(event==='follow')tiktokEvent({type:'follow',user});
+  else if(event==='chat')tiktokEvent({type:'chat',user,text:d.comment});
+  else if(event==='like')tiktokEvent({type:'like',user,count:Math.ceil((d.likeCount||1)/5)});
+  else if(event==='roomUserSeq')tiktokEvent({type:'viewers',count:d.viewerCount})}catch(err){console.warn(err)}}};
+</script></body></html>
